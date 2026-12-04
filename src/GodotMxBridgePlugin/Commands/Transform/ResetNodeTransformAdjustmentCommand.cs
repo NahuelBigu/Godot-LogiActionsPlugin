@@ -3,7 +3,7 @@ namespace Loupedeck.GodotMxBridge;
 /// <summary>
 /// Resets whichever transform dial (Position/Rotation/Scale axis) was last used, for Node2D or Node3D.
 /// </summary>
-public class ResetNodeTransformAdjustmentCommand : PluginDynamicCommand
+public class ResetNodeTransformAdjustmentCommand : BridgeCommand
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
 
@@ -68,3 +68,4 @@ public class ResetNodeTransformAdjustmentCommand : PluginDynamicCommand
         return $"Reset {NodeTransformHelper.GetDisplayName(key) ?? key}";
     }
 }
+

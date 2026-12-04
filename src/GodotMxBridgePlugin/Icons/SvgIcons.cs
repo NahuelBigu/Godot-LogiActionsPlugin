@@ -1,118 +1,15 @@
 using System;
-using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 
 namespace Loupedeck.GodotMxBridge;
 
-/// <summary>
-/// Loads SVG icons for action tiles. Prefers <c>actionicons/*.svg</c> next to the plugin
-/// (same files as the action list / catalog) so <c>copy-icons.ps1</c> updates both list and
-/// hardware without relying only on embedded resources from the last build. Falls back to
-/// embedded resources for reactive pairs (<c>particles_on</c>/<c>particles_off</c>, <c>oneshot_on</c>/<c>oneshot_off</c>) and icons not shipped
-/// in <c>actionicons</c>.
-///
-/// Embedded resource names: <c>Loupedeck.GodotMxBridge.Icons.svg.{filename}.svg</c>
-/// </summary>
+/// <summary>Embedded SVG assets; immutable bytes are cached for repeated catalog and screen requests.</summary>
 internal static class SvgIcons
 {
     private static readonly Assembly Asm = typeof(SvgIcons).Assembly;
     private const string Prefix = "Loupedeck.GodotMxBridge.Icons.svg.";
-    private const string Ns = "Loupedeck.GodotMxBridge";
-
-    /// <summary>
-    /// Maps <c>Icons/svg/{name}.svg</c> basename to packaged <c>actionicons/{Ns}.{ClassName}.svg</c>.
-    /// Keep in sync with <c>copy-icons.ps1</c> <c>Save-Icon</c> lines.
-    /// </summary>
-    private static readonly FrozenDictionary<string, string> PackagedActionIconByShortName =
-        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-        {
-            ["eye_open"] = $"{Ns}.ToggleTransformVisibleCommand.svg",
-            ["reset_n3d"] = $"{Ns}.ResetNodeTransformAdjustmentCommand.svg",
-            ["pos_x"] = $"{Ns}.NodeTransformPosXAdjustment.svg",
-            ["rot_x"] = $"{Ns}.NodeTransformRotXAdjustment.svg",
-            ["pos_y"] = $"{Ns}.NodeTransformPosYAdjustment.svg",
-            ["rot_y"] = $"{Ns}.NodeTransformRotYAdjustment.svg",
-            ["focus_orbit"] = $"{Ns}.FocusOrbitSelectionAdjustment.svg",
-            ["pos_z"] = $"{Ns}.NodeTransformPosZAdjustment.svg",
-            ["rot_z"] = $"{Ns}.NodeTransformRotZAdjustment.svg",
-            ["scale"] = $"{Ns}.NodeTransformScaleAdjustment.svg",
-            // emitting / one_shot reactive states use embedded on+off SVGs only — avoids stale disk icons and ensures host repaints both variants.
-            ["restart"] = $"{Ns}.RestartParticlesCommand.svg",
-            ["particles_amount"] = $"{Ns}.ParticlesAmountAdjustment.svg",
-            ["particles_lifetime"] = $"{Ns}.ParticlesLifetimeAdjustment.svg",
-            ["particles_amount_ratio"] = $"{Ns}.ParticlesAmountRatioAdjustment.svg",
-            ["particles_speed_scale"] = $"{Ns}.ParticlesSpeedScaleAdjustment.svg",
-            ["particles_explosiveness"] = $"{Ns}.ParticlesExplosivenessAdjustment.svg",
-            ["particles_randomness"] = $"{Ns}.ParticlesRandomnessAdjustment.svg",
-            ["reset_ts"] = $"{Ns}.ResetTimeScaleCommand.svg",
-            ["file_new"] = $"{Ns}.ScriptNewCommand.svg",
-            ["save"] = $"{Ns}.ScriptSaveCommand.svg",
-            ["play"] = $"{Ns}.ScriptRunCommand.svg",
-            ["cut"] = $"{Ns}.ScriptCutCommand.svg",
-            ["copy"] = $"{Ns}.ScriptCopyCommand.svg",
-            ["paste"] = $"{Ns}.ScriptPasteCommand.svg",
-            ["find"] = $"{Ns}.ScriptFindCommand.svg",
-            ["help"] = $"{Ns}.ScriptHelpCommand.svg",
-            ["editor_tab_2d"] = $"{Ns}.Open2DTabCommand.svg",
-            ["editor_tab_3d"] = $"{Ns}.Open3DTabCommand.svg",
-            ["editor_tab_script"] = $"{Ns}.OpenScriptTabCommand.svg",
-            ["spatial_views_3d"] = $"{Ns}.SpatialViewsDynamicFolder.svg",
-            ["scene_tree_add_child"] = $"{Ns}.SceneTreeAddChildNodeCommand.svg",
-            ["scene_tree_instantiate"] = $"{Ns}.SceneTreeInstantiateChildSceneCommand.svg",
-            ["scene_tree_attach_script"] = $"{Ns}.SceneTreeAttachScriptCommand.svg",
-            ["scene_tree_folder"] = $"{Ns}.SceneTreeToolbarDynamicFolder.svg",
-            ["tm_select"] = $"{Ns}.TileMapSelectCommand.svg",
-
-            // Animation
-            ["anim_play"]         = $"{Ns}.AnimationPlayPauseCommand.svg",
-            ["anim_pause"]        = $"{Ns}.AnimationPlayPauseCommand_pause.svg",
-            ["anim_stop"]         = $"{Ns}.AnimationStopCommand.svg",
-            ["anim_forward"]      = $"{Ns}.AnimationForwardCommand.svg",
-            ["anim_backward"]     = $"{Ns}.AnimationBackwardCommand.svg",
-            ["anim_to_start"]     = $"{Ns}.AnimationGoToStartCommand.svg",
-            ["anim_to_end"]       = $"{Ns}.AnimationGoToEndCommand.svg",
-            ["anim_play_reverse"] = $"{Ns}.AnimationPlayReverseCommand.svg",
-            ["anim_insert_key"]   = $"{Ns}.AnimationInsertKeyCommand.svg",
-            ["anim_new"]          = $"{Ns}.AnimationNewCommand.svg",
-            ["anim_new_track"]    = $"{Ns}.AnimationNewTrackCommand.svg",
-            ["anim_loop_on"]      = $"{Ns}.AnimationLoopToggleCommand.svg",
-            ["anim_loop_pingpong"] = $"{Ns}.AnimationLoopToggleCommand_pingpong.svg",
-            ["anim_folder"]       = $"{Ns}.AnimationDynamicFolder.svg",
-            ["anim_tracks_folder"] = $"{Ns}.AnimationTracksDynamicFolder.svg",
-            ["anim_time"]          = $"{Ns}.AnimationTimeAdjustment.svg",
-            ["anim_track_scroll"]  = $"{Ns}.AnimationTracksDynamicFolder.svg",
-            ["anim_clip_scroll"]   = $"{Ns}.AnimationClipsDynamicFolder.svg",
-
-            // Runtime / navigation (GetReactiveIcon short names → same actionicons as catalog)
-            ["play"]       = $"{Ns}.ScriptRunCommand.svg",
-            ["pause"]      = $"{Ns}.TogglePauseCommand.svg",
-            ["stop"]       = $"{Ns}.StopGameCommand.svg",
-            ["play_scene"] = $"{Ns}.PlayCurrentCommand.svg",
-            ["play_main"]  = $"{Ns}.PlayMainSceneCommand.svg",
-            ["game_tab"]   = $"{Ns}.OpenGameTabCommand.svg",
-
-            ["eye_closed"] = $"{Ns}.ToggleTransformVisibleCommand_off.svg",
-            ["reset_n3d_off"] = $"{Ns}.ResetNodeTransformAdjustmentCommand_off.svg",
-            ["anim_loop_off"] = $"{Ns}.AnimationLoopToggleCommand_off.svg",
-
-            // Editor snap toggles (active / inactive art packaged as Class + Class_on)
-            ["snap_smart"]     = $"{Ns}.CanvasSmartSnapCommand_on.svg",
-            ["snap_smart_off"] = $"{Ns}.CanvasSmartSnapCommand.svg",
-            ["snap_grid"]      = $"{Ns}.CanvasGridSnapCommand_on.svg",
-            ["snap_grid_off"]  = $"{Ns}.CanvasGridSnapCommand.svg",
-
-            // Time scale dial uses its own catalog asset (not ResetTimeScaleCommand).
-            ["ts"] = $"{Ns}.TimeScaleAdjustment.svg",
-
-            // Generic fallback tile (particles w/o selection, unknown reactive keys, …)
-            ["godot"] = $"{Ns}.GodotContextFolder.svg",
-
-            // Inspector dials — catalog filenames must match runtime Load short names.
-            ["inspector_prop"] = $"{Ns}.InspectorPropAdjustment.svg",
-        }.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
-
     // ═════════════════════════════════════════════════════════════════════════
     //  PUBLIC API
     // ═════════════════════════════════════════════════════════════════════════
@@ -203,6 +100,12 @@ internal static class SvgIcons
     /// <summary>Parent tile for <see cref="AnimationClipsDynamicFolder"/> (uses embedded <c>anim_clip_scroll.svg</c>).</summary>
     public static BitmapImage GetAnimationClipsFolderIcon(PluginImageSize _) => Load("anim_clip_scroll");
 
+    /// <summary>Parent tile for <see cref="InputMapDynamicFolder"/> (embedded <c>input_gamepad.svg</c>).</summary>
+    public static BitmapImage GetInputGamepadIcon(PluginImageSize _) => Load("input_gamepad");
+
+    /// <summary>Idle tile for <see cref="PerformanceDynamicFolder"/> when no game is running (embedded <c>perf_monitor.svg</c>).</summary>
+    public static BitmapImage GetPerfMonitorIcon(PluginImageSize _) => Load("perf_monitor");
+
     /// <summary>
     /// Invisible tile surface for label-only dynamic-folder commands. Logi Plugin Service must not receive
     /// <c>null</c> from <see cref="Loupedeck.PluginDynamicFolder.GetCommandImage"/> — that can crash native UI and disable the plugin.
@@ -251,6 +154,7 @@ internal static class SvgIcons
 
     /// <summary>Returns an animation icon by its short SVG name (e.g. "anim_play", "anim_pause", "anim_loop_on").</summary>
     public static BitmapImage GetAnimIcon(string name) => Load(name);
+    public static BitmapImage GetAnimIcon(string name, bool dimmed) => dimmed ? LoadDimmed(name) : Load(name);
 
     /// <summary>Loop tile: Godot <c>Animation.LoopMode</c> 0 / 1 / 2.</summary>
     public static BitmapImage GetAnimationLoopIcon(int loopMode) =>
@@ -266,8 +170,24 @@ internal static class SvgIcons
         GetTileMapCommandImage(actionParameter, new ContextSnapshot(), sz);
 
     /// <summary>TileMap command icon from snapshot (folder + standalone commands).</summary>
-    public static BitmapImage GetTileMapCommandImage(String actionParameter, ContextSnapshot snap, PluginImageSize sz) =>
-        GetTileMapToolSurfaceIcon(actionParameter, IsTileMapToolLit(actionParameter, snap), sz);
+    public static BitmapImage GetTileMapCommandImage(String actionParameter, ContextSnapshot snap, PluginImageSize sz)
+    {
+        // Tool not present in the active TileMap tab (e.g. Select/Random/Rotate in Terrains): dimmed icon.
+        if (!IsTileMapToolAvailable(actionParameter, snap))
+            return LoadDimmed(TileMapToolResourceBaseName(actionParameter));
+        return GetTileMapToolSurfaceIcon(actionParameter, IsTileMapToolLit(actionParameter, snap), sz);
+    }
+
+    /// <summary>
+    /// False only when the addon explicitly reports <c>avail_&lt;tool&gt;=false</c> for the active TileMap tab
+    /// (Tiles / Patterns / Terrains differ). Older addon versions send no such key, so everything stays available.
+    /// </summary>
+    public static Boolean IsTileMapToolAvailable(String toolKey, ContextSnapshot snap)
+    {
+        if (!snap.HasTileMap)
+            return true;
+        return !snap.TileMapToolbar.TryGetValue("avail_" + toolKey, out var avail) || avail;
+    }
 
     /// <summary>
     /// Tool keys that ship embedded <c>tm_*</c> + <c>tm_*_on</c> pairs (toolbar mirror). Others use a single static tile.
@@ -334,55 +254,33 @@ internal static class SvgIcons
     //  INTERNAL
     // ═════════════════════════════════════════════════════════════════════════
 
-    private static BitmapImage Load(string name)
-    {
-        // Reactive emitting / one-shot pairs must never load from actionicons: packaged tiles are often a
-        // single static SVG (e.g. ToggleEmittingCommand.svg copied from particles_on) and would shadow the off state.
-        if (IsReactiveParticleStateIcon(name))
-            return BitmapImage.FromResource(Asm, $"{Prefix}{name}.svg");
+    // Cache immutable SVG bytes, not SDK-owned BitmapImage instances.
+    // Runtime rendering never reads loose package files; assets update with the plugin build.
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, Lazy<byte[]>> IconBytes = new();
 
-        // Lit TileMap tiles are embedded only (no actionicons shadow).
-        if (IsTileMapToolbarLitIcon(name))
-            return BitmapImage.FromResource(Asm, $"{Prefix}{name}.svg");
-
-        if (TryLoadFromPackagedActionIcons(name, out var disk))
-            return disk;
-        return BitmapImage.FromResource(Asm, $"{Prefix}{name}.svg");
-    }
-
-    private static bool IsReactiveParticleStateIcon(string name) =>
-        name is "particles_on" or "particles_off" or "oneshot_on" or "oneshot_off";
-
-    private static bool IsTileMapToolbarLitIcon(string name) =>
-        name.StartsWith("tm_", StringComparison.Ordinal) && name.EndsWith("_on", StringComparison.Ordinal);
-
-    /// <summary>
-    /// <c>…/bin/GodotMxBridgePlugin.dll</c> → package root is <c>…/</c> (sibling of inner <c>bin</c>).
-    /// </summary>
-    private static bool TryLoadFromPackagedActionIcons(string shortName, out BitmapImage image)
-    {
-        image = null!;
-        if (!PackagedActionIconByShortName.TryGetValue(shortName, out var fileName))
-            return false;
-
-        try
+    /// <summary>Same embedded SVG with reduced opacity (used for tools unavailable in the current editor tab).</summary>
+    private static BitmapImage LoadDimmed(string name) =>
+        BitmapImage.FromArray(IconBytes.GetOrAdd(name + "#dim", _ => new Lazy<byte[]>(() =>
         {
-            var asmPath = Asm.Location;
-            if (string.IsNullOrEmpty(asmPath))
-                return false;
-            var innerBin = Path.GetDirectoryName(asmPath);
-            if (string.IsNullOrEmpty(innerBin))
-                return false;
-            var packageRoot = Path.GetFullPath(Path.Combine(innerBin, ".."));
-            var path = Path.Combine(packageRoot, "actionicons", fileName);
-            if (!File.Exists(path))
-                return false;
-            image = BitmapImage.FromArray(File.ReadAllBytes(path));
-            return true;
-        }
-        catch
+            using var stream = Asm.GetManifestResourceStream($"{Prefix}{name}.svg")
+                ?? Asm.GetManifestResourceStream($"{Prefix}godot.svg")
+                ?? throw new InvalidOperationException("Missing embedded Godot icon.");
+            using var reader = new StreamReader(stream);
+            var svg = reader.ReadToEnd();
+            var i = svg.IndexOf("<svg", StringComparison.Ordinal);
+            if (i >= 0)
+                svg = svg.Insert(i + 4, " opacity=\"0.3\"");
+            return System.Text.Encoding.UTF8.GetBytes(svg);
+        })).Value);
+
+    private static BitmapImage Load(string name) =>
+        BitmapImage.FromArray(IconBytes.GetOrAdd(name, key => new Lazy<byte[]>(() =>
         {
-            return false;
-        }
-    }
+            using var stream = Asm.GetManifestResourceStream($"{Prefix}{key}.svg")
+                ?? Asm.GetManifestResourceStream($"{Prefix}godot.svg")
+                ?? throw new InvalidOperationException("Missing embedded Godot icon.");
+            using var buffer = new MemoryStream();
+            stream.CopyTo(buffer);
+            return buffer.ToArray();
+        })).Value);
 }

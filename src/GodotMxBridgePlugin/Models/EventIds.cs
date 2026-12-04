@@ -19,6 +19,10 @@ public static class EventIds
     public const string FocusScriptTab = "mx.runtime.focus_script_tab";
     public const string ResetTimeScale = "mx.runtime.reset_time_scale";
 
+    // ── InputMap gamepad (fires project actions in the running game) ─────────
+    public const string InputAction     = "mx.input.action";
+    public const string InputReleaseAll = "mx.input.release_all";
+
     // ── Node transform (Node2D / Node3D) ─────────────────────────────────────
     public const string TfVisible = "mx.transform.visible";
     public const string TfScale   = "mx.transform.scale_uniform";
@@ -114,4 +118,9 @@ public static class EventIds
     public const string AnimStepForward  = "mx.anim.step_forward";
     /// <summary>Go back one frame (uses Animation.step; works even when stopped).</summary>
     public const string AnimStepBackward = "mx.anim.step_backward";
+    public const string AnimTrackPrev    = "mx.anim.track_prev";
+    public const string AnimTrackNext    = "mx.anim.track_next";
+    public const string AnimKeyPrev      = "mx.anim.key_prev";
+    public const string AnimKeyNext      = "mx.anim.key_next";
+    public const string AnimDeleteKey    = "mx.anim.delete_key";
 }

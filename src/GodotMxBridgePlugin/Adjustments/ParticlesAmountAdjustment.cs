@@ -4,7 +4,7 @@ namespace Loupedeck.GodotMxBridge;
 /// Dial to change <see cref="ContextSnapshot.ParticlesAmount"/> (±1 per detent; larger jumps when spinning fast).
 /// Subscribes to <see cref="GodotContextBroadcastService"/> for live readouts.
 /// </summary>
-public class ParticlesAmountAdjustment : PluginDynamicAdjustment, IGodotContextSubscriber
+public class ParticlesAmountAdjustment : BridgeAdjustment, IGodotContextSubscriber
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
     private Boolean? _lastHas;
@@ -35,18 +35,13 @@ public class ParticlesAmountAdjustment : PluginDynamicAdjustment, IGodotContextS
         if (_lastHas == has && _lastAmount == amt) return;
         _lastHas    = has;
         _lastAmount = amt;
-        ActionImageChanged();
+
         AdjustmentValueChanged();
     }
 
     protected override void ApplyAdjustment(string actionParameter, int diff)
     {
-        if (!Bridge.TryReadSnapshot(out var s) || !s.HasParticles) return;
-        var delta = ParticleAmountDialHelper.DeltaFromEncoderDiff(diff);
-        if (delta == 0) return;
-        var next = ParticleAmountDialHelper.ClampMin1(s.ParticlesAmount + delta);
-        Bridge.SendInt(EventIds.PtAmount, next);
-        AdjustmentValueChanged();
+        ParticleAdjustment.Apply(EventIds.PtAmount, diff, Bridge);
     }
 
     protected override string GetAdjustmentValue(string actionParameter)
@@ -58,3 +53,5 @@ public class ParticlesAmountAdjustment : PluginDynamicAdjustment, IGodotContextS
     protected override BitmapImage GetAdjustmentImage(string actionParameter, PluginImageSize imageSize) =>
         SvgIcons.GetDialIcon("amount_dial");
 }
+
+

@@ -1,7 +1,7 @@
 namespace Loupedeck.GodotMxBridge;
 
 /// <summary>
-/// English strings used as XLIFF source IDs for plugin status only (<see cref="Loupedeck.Plugin.OnPluginStatusChanged"/>).
+/// English strings used for plugin status messages (<see cref="Loupedeck.Plugin.OnPluginStatusChanged"/>).
 /// Action names stay English via <see cref="PluginLocalizationBehavior.DisableLoupedeckLocalization"/>.
 /// </summary>
 internal static class GodotBridgeStatusMessages

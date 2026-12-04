@@ -6,3 +6,4 @@ public sealed class NodeTransformPosYAdjustment : NodeTransformAxisAdjustmentBas
 
     protected override void SendAxisReset(IBridgeTransport bridge) => bridge.SendFloat(EventIds.TfPosY, 0.0);
 }
+

@@ -1,6 +1,6 @@
 namespace Loupedeck.GodotMxBridge;
 
-public class ParticlesExplosivenessAdjustment : PluginDynamicAdjustment, IGodotContextSubscriber
+public class ParticlesExplosivenessAdjustment : BridgeAdjustment, IGodotContextSubscriber
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
     private Boolean? _lastHas;
@@ -31,16 +31,13 @@ public class ParticlesExplosivenessAdjustment : PluginDynamicAdjustment, IGodotC
         if (_lastHas == has && _lastVal == v) return;
         _lastHas = has;
         _lastVal = v;
-        ActionImageChanged();
+
         AdjustmentValueChanged();
     }
 
     protected override void ApplyAdjustment(string actionParameter, int diff)
     {
-        if (!Bridge.TryReadSnapshot(out var s) || !s.HasParticles || diff == 0) return;
-        var next = ParticleAmountRatioHelper.ApplyEncoderDiff(s.ParticlesExplosiveness, diff);
-        Bridge.SendFloat(EventIds.PtExplosiveness, next);
-        AdjustmentValueChanged();
+        ParticleAdjustment.Apply(EventIds.PtExplosiveness, diff, Bridge);
     }
 
     protected override string GetAdjustmentValue(string actionParameter) =>
@@ -51,3 +48,5 @@ public class ParticlesExplosivenessAdjustment : PluginDynamicAdjustment, IGodotC
     protected override BitmapImage GetAdjustmentImage(string actionParameter, PluginImageSize imageSize) =>
         SvgIcons.GetDialIcon("explosiveness_dial");
 }
+
+

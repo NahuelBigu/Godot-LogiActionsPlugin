@@ -9,7 +9,7 @@ namespace Loupedeck.GodotMxBridge;
 /// - Else when an AnimationPlayer context is active: scrub the animation timeline.
 /// Each tick sends a relative step delta; Godot applies against the live property value (avoids stale HTTP value).
 /// </summary>
-public class InspectorPropAdjustment : PluginDynamicAdjustment
+public class InspectorPropAdjustment : BridgeAdjustment
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
 
@@ -33,7 +33,7 @@ public class InspectorPropAdjustment : PluginDynamicAdjustment
         }
 
         if (Bridge.TryReadSnapshot(out var snap) && snap.HasAnimation)
-            Bridge.SendFloat(EventIds.AnimScrub, diff);
+            Bridge.SendFloat(EventIds.AnimScrub, ParticleAmountDialHelper.DeltaFromEncoderDiff(diff));
     }
 
     protected override string GetAdjustmentValue(string actionParameter)
@@ -47,3 +47,4 @@ public class InspectorPropAdjustment : PluginDynamicAdjustment
         return "\u2014";
     }
 }
+

@@ -1,6 +1,6 @@
 namespace Loupedeck.GodotMxBridge;
 
-public class Open2DTabCommand : PluginDynamicCommand
+public class Open2DTabCommand : BridgeCommand
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
 
@@ -13,3 +13,4 @@ public class Open2DTabCommand : PluginDynamicCommand
     protected override BitmapImage GetCommandImage(string actionParameter, PluginImageSize imageSize) =>
         SvgIcons.GetReactiveIcon("rt_focus_2d", new ContextSnapshot());
 }
+

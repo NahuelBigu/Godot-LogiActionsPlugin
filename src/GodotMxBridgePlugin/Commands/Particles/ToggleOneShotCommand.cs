@@ -4,7 +4,7 @@ namespace Loupedeck.GodotMxBridge;
 /// Subscribes to <see cref="GodotContextBroadcastService"/> so the icon/label track
 /// <see cref="ContextSnapshot.ParticlesOneShot"/> after each context poll (same path as transform visibility).
 /// </summary>
-public class ToggleOneShotCommand : PluginDynamicCommand, IGodotContextSubscriber
+public class ToggleOneShotCommand : BridgeCommand, IGodotContextSubscriber
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
     private Boolean? _lastHasParticles;
@@ -61,3 +61,4 @@ public class ToggleOneShotCommand : PluginDynamicCommand, IGodotContextSubscribe
         return Bridge.TryReadSnapshot(out var snap) && snap.ParticlesOneShot ? "One Shot" : "Loop";
     }
 }
+

@@ -26,7 +26,7 @@ public class GodotMxBridgePlugin : Plugin
     /// independently using reflection, meaning we cannot pass dependencies via constructors.
     /// This singleton ensures all controls share the same connection lifecycle.
     /// </summary>
-    internal static IBridgeTransport Bridge { get; private set; } = null!;
+    internal static IBridgeTransport Bridge { get; private set; } = new HttpBridgeTransport();
 
     /// <summary>
     /// Defers <see cref="HttpBridgeTransport.Start"/> briefly so Logi Plugin Service is not hit with HTTP
@@ -46,11 +46,14 @@ public class GodotMxBridgePlugin : Plugin
     public override void Load()
     {
         PluginLog.Info("GodotMxBridge plugin loading...");
+        PresentationScheduler.Start();
 
+        Bridge.Stop();
         var transport = new HttpBridgeTransport();
         _httpTransport = transport;
         Bridge = transport;
         transport.GodotServiceReachableChanged += OnGodotServiceReachableChanged;
+        transport.CompatibilityError += ReportBridgeNotReady;
 
         ReportBridgeNotReady(GodotBridgeStatusMessages.DefaultNotConnected);
 
@@ -82,6 +85,7 @@ public class GodotMxBridgePlugin : Plugin
     public override void Unload()
     {
         PluginLog.Info("GodotMxBridge plugin unloading...");
+        PresentationScheduler.Stop();
         try
         {
             _bridgeStartDelayCts?.Cancel();
@@ -97,8 +101,10 @@ public class GodotMxBridgePlugin : Plugin
         if (_httpTransport != null)
         {
             _httpTransport.GodotServiceReachableChanged -= OnGodotServiceReachableChanged;
+            _httpTransport.CompatibilityError -= ReportBridgeNotReady;
             _httpTransport.Stop();
             _httpTransport = null;
+            GodotContextBroadcastService.Clear();
         }
     }
 
@@ -107,14 +113,11 @@ public class GodotMxBridgePlugin : Plugin
     /// </summary>
     private void ReportBridgeNotReady(string message)
     {
-        var loc = this.Localization;
-        var localizedMessage = loc.GetString(message, message);
-        var localizedLink = loc.GetString(GodotBridgeStatusMessages.SetupHelpLinkTitle, GodotBridgeStatusMessages.SetupHelpLinkTitle);
         this.OnPluginStatusChanged(
-            global::Loupedeck.PluginStatus.Error,
-            localizedMessage,
+            global::Loupedeck.PluginStatus.Warning,
+            message,
             GodotBridgeStatusMessages.SetupHelpUrl,
-            localizedLink);
+            GodotBridgeStatusMessages.SetupHelpLinkTitle);
     }
 
     /// <summary>Updates status when the Godot HTTP bridge is reachable.</summary>
@@ -129,3 +132,6 @@ public class GodotMxBridgePlugin : Plugin
         ReportBridgeNotReady(GodotBridgeStatusMessages.BridgeDisconnected);
     }
 }
+
+
+

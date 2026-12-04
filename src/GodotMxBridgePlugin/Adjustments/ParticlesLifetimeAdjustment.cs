@@ -4,7 +4,7 @@ namespace Loupedeck.GodotMxBridge;
 /// Subscribes to <see cref="GodotContextBroadcastService"/> so the dial readout tracks
 /// <see cref="ContextSnapshot.ParticlesLifetime"/> after each context poll (same path as transform dials).
 /// </summary>
-public class ParticlesLifetimeAdjustment : PluginDynamicAdjustment, IGodotContextSubscriber
+public class ParticlesLifetimeAdjustment : BridgeAdjustment, IGodotContextSubscriber
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
     private Boolean? _lastHas;
@@ -35,15 +35,13 @@ public class ParticlesLifetimeAdjustment : PluginDynamicAdjustment, IGodotContex
         if (_lastHas == has && _lastLifetime == lt) return;
         _lastHas      = has;
         _lastLifetime = lt;
-        ActionImageChanged();
+
         AdjustmentValueChanged();
     }
 
     protected override void ApplyAdjustment(string actionParameter, int diff)
     {
-        if (!Bridge.TryReadSnapshot(out var s) || !s.HasParticles || diff == 0) return;
-        Bridge.SendFloat(EventIds.PtLifetime, ParticleLifetimeDialHelper.ApplyEncoderDiff(s.ParticlesLifetime, diff));
-        AdjustmentValueChanged();
+        ParticleAdjustment.Apply(EventIds.PtLifetime, diff, Bridge);
     }
 
     protected override string GetAdjustmentValue(string actionParameter)
@@ -55,3 +53,5 @@ public class ParticlesLifetimeAdjustment : PluginDynamicAdjustment, IGodotContex
     protected override BitmapImage GetAdjustmentImage(string actionParameter, PluginImageSize imageSize) =>
         SvgIcons.GetDialIcon("lifetime_dial");
 }
+
+

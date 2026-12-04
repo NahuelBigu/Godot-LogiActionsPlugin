@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>Loupedeck.GodotMxBridge</RootNamespace>
     <AssemblyName>GodotMxBridgePlugin</AssemblyName>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -65,6 +65,8 @@
 
   <ItemGroup>
     <Reference Include="PluginApi">
+      <!-- SDK and native dependencies belong to the host. -->
+      <Private>false</Private>
       <HintPath>$(_ResolvedPluginApi)</HintPath>
     </Reference>
   </ItemGroup>
@@ -80,7 +82,7 @@
     <Copy SourceFiles="@(PackageFiles)" DestinationFolder="$(OutputPath)..\%(RecursiveDir)" SkipUnchangedFiles="true" />
   </Target>
 
-  <Target Name="CreatePluginDevLink" AfterTargets="CopyPackageMetadata" Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+  <Target Name="CreatePluginDevLink" AfterTargets="CopyPackageMetadata" Condition="$([MSBuild]::IsOSPlatform('Windows')) And '$(DeployPlugin)' == 'true'">
     <PropertyGroup>
       <_PluginBaseDir>$([System.IO.Path]::GetFullPath('$(OutputPath)..\'))</_PluginBaseDir>
     </PropertyGroup>
@@ -92,7 +94,7 @@
     <Exec Command="start loupedeck:plugin/$(PluginShortName)/reload" ContinueOnError="true" />
   </Target>
 
-  <Target Name="CreatePluginDevLinkMac" AfterTargets="CopyPackageMetadata" Condition="$([MSBuild]::IsOSPlatform('OSX'))">
+  <Target Name="CreatePluginDevLinkMac" AfterTargets="CopyPackageMetadata" Condition="$([MSBuild]::IsOSPlatform('OSX')) And '$(DeployPlugin)' == 'true'">
     <PropertyGroup>
       <_PluginBaseDir>$([System.IO.Path]::GetFullPath('$(OutputPath)..\'))</_PluginBaseDir>
     </PropertyGroup>
@@ -107,3 +109,6 @@
     <RemoveDir Directories="$(OutputPath)..\" ContinueOnError="true" />
   </Target>
 </Project>
+
+
+

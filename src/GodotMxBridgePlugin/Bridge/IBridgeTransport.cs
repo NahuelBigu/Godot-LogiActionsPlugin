@@ -8,10 +8,10 @@ namespace Loupedeck.GodotMxBridge;
 /// </summary>
 public interface IBridgeTransport
 {
-    /// <summary>Read the latest context snapshot from Godot.</summary>
+    /// <summary>Read the latest locally cached context; never performs I/O.</summary>
     bool TryReadSnapshot(out ContextSnapshot snapshot);
 
-    /// <summary>Drop any short-lived HTTP snapshot cache so the next read hits Godot (diagnostics / forced UI refresh).</summary>
+    /// <summary>Request a background refresh without invalidating the currently displayed snapshot.</summary>
     void RequestFreshSnapshot();
 
     /// <summary>Read the focused Inspector property from the current context.</summary>
@@ -35,8 +35,14 @@ public interface IBridgeTransport
     /// <summary>Send an integer value to Godot.</summary>
     void SendInt(string eventId, int value);
 
+    /// <summary>Move through discrete presets using the live Godot value.</summary>
+    void SendStepDelta(string eventId, int steps);
+
     /// <summary>Run a Godot editor shortcut by <see cref="EditorSettings"/> action id (e.g. <c>spatial_editor/top_view</c>).</summary>
     void SendEditorShortcut(string editorShortcutPath);
+
+    /// <summary>Fire an InputMap action in the running game (<paramref name="mode"/>: tap | press | release).</summary>
+    void SendInputAction(string action, string mode);
 
     /// <summary>Raised when the context snapshot changes (new data from Godot).</summary>
     event Action? ContextChanged;
@@ -53,3 +59,5 @@ public interface IBridgeTransport
     /// <summary>Stop listening/polling.</summary>
     void Stop();
 }
+
+

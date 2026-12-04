@@ -18,12 +18,11 @@ public class ParticlesDynamicFolder : BridgeDynamicFolder
 
     protected override void OnContextChanged()
     {
-        foreach (var p in new[]
-                 {
-                     ActionKeys.PtEmitting, ActionKeys.PtAmount, ActionKeys.PtAmountRatio, ActionKeys.PtOneShot, ActionKeys.PtLifetime, ActionKeys.PtRestart, ActionKeys.PtSpeedScale,
-                     ActionKeys.PtExplosiveness, ActionKeys.PtRandomness,
-                 })
-            CommandImageChanged(p);
+        Bridge.TryReadSnapshot(out var snapshot);
+        CommandImageChangedIfDifferent(ActionKeys.PtEmitting, snapshot.ParticlesEmitting.ToString());
+        CommandImageChangedIfDifferent(ActionKeys.PtOneShot, snapshot.ParticlesOneShot.ToString());
+        foreach (var key in new[] { ActionKeys.PtSpeedScale, ActionKeys.PtExplosiveness, ActionKeys.PtRandomness })
+            CommandImageChangedIfDifferent(key, snapshot.HasParticles.ToString());
         AdjustmentValueChanged(ActionKeys.DialAmount);
         AdjustmentValueChanged(ActionKeys.DialLifetime);
         AdjustmentValueChanged(ActionKeys.DialAmountRatio);
@@ -84,50 +83,8 @@ public class ParticlesDynamicFolder : BridgeDynamicFolder
 
     public override void ApplyAdjustment(String actionParameter, Int32 diff)
     {
-        if (!Bridge.TryReadSnapshot(out var snap) || !snap.HasParticles) return;
-        switch (actionParameter)
-        {
-            case ActionKeys.DialAmount:
-                {
-                    var deltaAmt = ParticleAmountDialHelper.DeltaFromEncoderDiff(diff);
-                    if (deltaAmt != 0)
-                    {
-                        var nextAmt = ParticleAmountDialHelper.ClampMin1(snap.ParticlesAmount + deltaAmt);
-                        Bridge.SendInt(EventIds.PtAmount, nextAmt);
-                    }
-                }
-                break;
-            case ActionKeys.DialLifetime:
-                {
-                    if (diff != 0)
-                        Bridge.SendFloat(EventIds.PtLifetime,
-                            ParticleLifetimeDialHelper.ApplyEncoderDiff(snap.ParticlesLifetime, diff));
-                }
-                break;
-            case ActionKeys.DialAmountRatio:
-                if (snap.ParticlesSupportsAmountRatio && diff != 0)
-                {
-                    var newAr = ParticleAmountRatioHelper.ApplyEncoderDiff(snap.ParticlesAmountRatio, diff);
-                    Bridge.SendFloat(EventIds.PtAmountRatio, newAr);
-                }
-                break;
-            case ActionKeys.DialSpeedScale:
-                if (diff != 0)
-                    Bridge.SendFloat(EventIds.PtSpeedScale,
-                        ParticleSpeedScaleDialHelper.ApplyEncoderDiff(snap.ParticlesSpeedScale, diff));
-                break;
-            case ActionKeys.DialExplosiveness:
-                if (diff != 0)
-                    Bridge.SendFloat(EventIds.PtExplosiveness,
-                        ParticleAmountRatioHelper.ApplyEncoderDiff(snap.ParticlesExplosiveness, diff));
-                break;
-            case ActionKeys.DialRandomness:
-                if (diff != 0)
-                    Bridge.SendFloat(EventIds.PtRandomness,
-                        ParticleAmountRatioHelper.ApplyEncoderDiff(snap.ParticlesRandomness, diff));
-                break;
-        }
-        AdjustmentValueChanged(actionParameter);
+        if (ParticleAdjustment.EventForAction(actionParameter) is { } id)
+            ParticleAdjustment.Apply(id, diff, Bridge);
     }
 
     public override String? GetAdjustmentValue(String actionParameter)
@@ -198,3 +155,5 @@ public class ParticlesDynamicFolder : BridgeDynamicFolder
             _                     => null,
         };
 }
+
+

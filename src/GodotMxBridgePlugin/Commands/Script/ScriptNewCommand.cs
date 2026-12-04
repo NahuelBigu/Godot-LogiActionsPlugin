@@ -1,6 +1,6 @@
 namespace Loupedeck.GodotMxBridge;
 
-public class ScriptNewCommand : PluginDynamicCommand
+public class ScriptNewCommand : BridgeCommand
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
     public ScriptNewCommand() : base("New Script", "Create a new script", "Script")
@@ -11,3 +11,4 @@ public class ScriptNewCommand : PluginDynamicCommand
     protected override BitmapImage GetCommandImage(string actionParameter, PluginImageSize imageSize) =>
         SvgIcons.GetSceneTreeToolbarIcon(ActionKeys.SceneAttachScript, imageSize);
 }
+

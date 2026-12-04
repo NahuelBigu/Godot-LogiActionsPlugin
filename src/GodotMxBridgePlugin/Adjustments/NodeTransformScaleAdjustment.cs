@@ -6,3 +6,4 @@ public sealed class NodeTransformScaleAdjustment : NodeTransformAxisAdjustmentBa
 
     protected override void SendAxisReset(IBridgeTransport bridge) => bridge.SendFloat(EventIds.TfScale, 1.0);
 }
+

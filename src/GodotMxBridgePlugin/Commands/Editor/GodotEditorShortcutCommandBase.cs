@@ -1,7 +1,7 @@
 namespace Loupedeck.GodotMxBridge;
 
 /// <summary>Sends <see cref="IBridgeTransport.SendEditorShortcut"/> for a fixed Godot <c>EditorSettings</c> action path.</summary>
-public abstract class GodotEditorShortcutCommandBase : PluginDynamicCommand
+public abstract class GodotEditorShortcutCommandBase : BridgeCommand
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
 
@@ -23,3 +23,4 @@ public abstract class GodotEditorShortcutCommandBase : PluginDynamicCommand
     protected virtual BitmapImage GetShortcutCommandIcon(PluginImageSize imageSize) =>
         SvgIcons.GetGodotBrandingIcon(imageSize);
 }
+

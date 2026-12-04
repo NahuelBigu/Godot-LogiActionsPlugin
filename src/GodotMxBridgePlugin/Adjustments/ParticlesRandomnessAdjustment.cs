@@ -1,6 +1,6 @@
 namespace Loupedeck.GodotMxBridge;
 
-public class ParticlesRandomnessAdjustment : PluginDynamicAdjustment, IGodotContextSubscriber
+public class ParticlesRandomnessAdjustment : BridgeAdjustment, IGodotContextSubscriber
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
     private Boolean? _lastHas;
@@ -31,16 +31,13 @@ public class ParticlesRandomnessAdjustment : PluginDynamicAdjustment, IGodotCont
         if (_lastHas == has && _lastVal == v) return;
         _lastHas = has;
         _lastVal = v;
-        ActionImageChanged();
+
         AdjustmentValueChanged();
     }
 
     protected override void ApplyAdjustment(string actionParameter, int diff)
     {
-        if (!Bridge.TryReadSnapshot(out var s) || !s.HasParticles || diff == 0) return;
-        var next = ParticleAmountRatioHelper.ApplyEncoderDiff(s.ParticlesRandomness, diff);
-        Bridge.SendFloat(EventIds.PtRandomness, next);
-        AdjustmentValueChanged();
+        ParticleAdjustment.Apply(EventIds.PtRandomness, diff, Bridge);
     }
 
     protected override string GetAdjustmentValue(string actionParameter) =>
@@ -51,3 +48,5 @@ public class ParticlesRandomnessAdjustment : PluginDynamicAdjustment, IGodotCont
     protected override BitmapImage GetAdjustmentImage(string actionParameter, PluginImageSize imageSize) =>
         SvgIcons.GetDialIcon("randomness_dial");
 }
+
+

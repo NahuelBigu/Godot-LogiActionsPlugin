@@ -4,7 +4,7 @@ namespace Loupedeck.GodotMxBridge;
 /// Reverse play toggle: start reverse when stopped/paused, pause when currently playing.
 /// Mirrors <see cref="AnimationPlayPauseCommand"/> behavior while using reverse playback as "play" action.
 /// </summary>
-public sealed class AnimationPlayReverseCommand : PluginDynamicCommand, IGodotContextSubscriber
+public sealed class AnimationPlayReverseCommand : BridgeCommand, IGodotContextSubscriber
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
     private Boolean? _lastHasAnim;
@@ -63,3 +63,4 @@ public sealed class AnimationPlayReverseCommand : PluginDynamicCommand, IGodotCo
         return "Play Reverse";
     }
 }
+

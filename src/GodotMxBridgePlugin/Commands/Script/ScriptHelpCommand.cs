@@ -1,6 +1,6 @@
 namespace Loupedeck.GodotMxBridge;
 
-public class ScriptHelpCommand : PluginDynamicCommand
+public class ScriptHelpCommand : BridgeCommand
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
     public ScriptHelpCommand() : base("Script Help", "Open script help", "Script")
@@ -10,3 +10,4 @@ public class ScriptHelpCommand : PluginDynamicCommand
     protected override void RunCommand(string actionParameter) => Bridge.SendTrigger(EventIds.ScSearchHelp);
     protected override BitmapImage GetCommandImage(string actionParameter, PluginImageSize imageSize) => SvgIcons.GetReactiveIcon("sc_help", new ContextSnapshot());
 }
+

@@ -4,7 +4,7 @@ namespace Loupedeck.GodotMxBridge;
 /// Subscribes to <see cref="GodotContextBroadcastService"/> so the eye icon tracks
 /// <see cref="ContextSnapshot.Visible"/> from Godot after each HTTP poll (same path as transform dials).
 /// </summary>
-public class ToggleTransformVisibleCommand : PluginDynamicCommand, IGodotContextSubscriber
+public class ToggleTransformVisibleCommand : BridgeCommand, IGodotContextSubscriber
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
     private Boolean? _lastHasTransform;
@@ -57,3 +57,4 @@ public class ToggleTransformVisibleCommand : PluginDynamicCommand, IGodotContext
         return SvgIcons.GetReactiveIcon("n3d_vis", snap);
     }
 }
+

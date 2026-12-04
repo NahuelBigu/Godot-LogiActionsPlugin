@@ -1,6 +1,6 @@
 namespace Loupedeck.GodotMxBridge;
 
-public class OpenGameTabCommand : PluginDynamicCommand
+public class OpenGameTabCommand : BridgeCommand
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
 
@@ -12,3 +12,4 @@ public class OpenGameTabCommand : PluginDynamicCommand
     protected override void RunCommand(string actionParameter) => Bridge.SendTrigger(EventIds.FocusGame);
     protected override BitmapImage GetCommandImage(string actionParameter, PluginImageSize imageSize) => SvgIcons.GetReactiveIcon("rt_focus_game", new ContextSnapshot());
 }
+

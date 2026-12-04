@@ -6,10 +6,10 @@ namespace Loupedeck.GodotMxBridge;
 /// <summary>
 /// Dynamic folder for the Godot AnimationPlayer / Animation panel.
 ///
-/// Touch grid layout:
-///   [Back]     [New Anim]  [New Track]  [Loop ↺]
-///   [|◄ Start] [◄ Step]   [Play/Pause] [Step ►]  [End ▶|]
-///   [■ Stop]   [◄ Reverse]
+/// Touch grid layout (3×3 pages):
+///   Page 1 – playback: Back, Play/Pause, Stop, |◄ Start, ◄ Step, Step ►, End ▶|, Loop, Reverse
+///   Page 2 – editing:  ▲ Track, ▼ Track, Insert Key, ◄ Key, Key ►, Delete Key, New Track, New Anim
+///   The track keys show the selected track (name · type · n/total), synced with the Animation panel row.
 ///
 /// Encoders:
 ///   Dial – focused Inspector float/int first, else scrub animation time (touch = insert key).
@@ -26,7 +26,8 @@ public sealed class AnimationDynamicFolder : BridgeDynamicFolder
 
     protected override void OnContextChanged()
     {
-        foreach (var p in new[] { ActionKeys.AnimPlayPause, ActionKeys.AnimPlayReverse, ActionKeys.AnimLoop, ActionKeys.AnimGotoStart, ActionKeys.AnimGotoEnd, ActionKeys.AnimStop })
+        foreach (var p in new[] { ActionKeys.AnimPlayPause, ActionKeys.AnimPlayReverse, ActionKeys.AnimLoop, ActionKeys.AnimGotoStart, ActionKeys.AnimGotoEnd, ActionKeys.AnimStop,
+                     ActionKeys.AnimTrackPrev, ActionKeys.AnimTrackNext, ActionKeys.AnimKeyPrev, ActionKeys.AnimKeyNext, ActionKeys.AnimInsertKey, ActionKeys.AnimDeleteKey })
             CommandImageChanged(p);
         AdjustmentValueChanged(ActionKeys.DialAnimTime);
     }
@@ -36,17 +37,25 @@ public sealed class AnimationDynamicFolder : BridgeDynamicFolder
     public override IEnumerable<string> GetButtonPressActionNames(DeviceType _) =>
         new[]
         {
+            // Page 1 - playback
             PluginDynamicFolder.NavigateUpActionName,
-            CreateCommandName(ActionKeys.AnimNewAnim),
-            CreateCommandName(ActionKeys.AnimNewTrack),
-            CreateCommandName(ActionKeys.AnimLoop),
+            CreateCommandName(ActionKeys.AnimPlayPause),
+            CreateCommandName(ActionKeys.AnimStop),
             CreateCommandName(ActionKeys.AnimGotoStart),
             CreateCommandName(ActionKeys.AnimBackward),
-            CreateCommandName(ActionKeys.AnimPlayPause),
             CreateCommandName(ActionKeys.AnimForward),
             CreateCommandName(ActionKeys.AnimGotoEnd),
-            CreateCommandName(ActionKeys.AnimStop),
+            CreateCommandName(ActionKeys.AnimLoop),
             CreateCommandName(ActionKeys.AnimPlayReverse),
+            // Page 2 - editing: move between tracks (rows) and keys, add / delete keys
+            CreateCommandName(ActionKeys.AnimTrackPrev),
+            CreateCommandName(ActionKeys.AnimTrackNext),
+            CreateCommandName(ActionKeys.AnimInsertKey),
+            CreateCommandName(ActionKeys.AnimKeyPrev),
+            CreateCommandName(ActionKeys.AnimKeyNext),
+            CreateCommandName(ActionKeys.AnimDeleteKey),
+            CreateCommandName(ActionKeys.AnimNewTrack),
+            CreateCommandName(ActionKeys.AnimNewAnim),
         };
 
     // ── Encoder dials ─────────────────────────────────────────────────────────
@@ -95,6 +104,25 @@ public sealed class AnimationDynamicFolder : BridgeDynamicFolder
             case ActionKeys.AnimForward:
                 Bridge.SendTrigger(EventIds.AnimStepForward);
                 break;
+            case ActionKeys.AnimTrackPrev:
+            case ActionKeys.AnimTrackNext:
+            case ActionKeys.AnimKeyPrev:
+            case ActionKeys.AnimKeyNext:
+            case ActionKeys.AnimInsertKey:
+            case ActionKeys.AnimDeleteKey:
+                if (!snap.HasAnimation) break;
+                if (actionParameter == ActionKeys.AnimDeleteKey && !snap.AnimationKeyAtCursor) break;
+                Bridge.SendTrigger(actionParameter switch
+                {
+                    ActionKeys.AnimTrackPrev => EventIds.AnimTrackPrev,
+                    ActionKeys.AnimTrackNext => EventIds.AnimTrackNext,
+                    ActionKeys.AnimKeyPrev   => EventIds.AnimKeyPrev,
+                    ActionKeys.AnimKeyNext   => EventIds.AnimKeyNext,
+                    ActionKeys.AnimInsertKey => EventIds.AnimInsertKey,
+                    _                        => EventIds.AnimDeleteKey,
+                });
+                Bridge.RequestFreshSnapshot();
+                break;
             // Encoder touch: insert key (anim_time) — no-op for anim_track
             case ActionKeys.DialAnimTime:
                 if (snap.HasAnimation) Bridge.SendTrigger(EventIds.AnimInsertKey);
@@ -116,7 +144,7 @@ public sealed class AnimationDynamicFolder : BridgeDynamicFolder
                 }
                 else if (Bridge.TryReadSnapshot(out var snap) && snap.HasAnimation)
                 {
-                    Bridge.SendFloat(EventIds.AnimScrub, diff);
+                    Bridge.SendFloat(EventIds.AnimScrub, ParticleAmountDialHelper.DeltaFromEncoderDiff(diff));
                 }
                 break;
         }
@@ -145,8 +173,21 @@ public sealed class AnimationDynamicFolder : BridgeDynamicFolder
             return base.GetCommandImage(actionParameter, imageSize);
 
         Bridge.TryReadSnapshot(out var snap);
+        if (actionParameter is ActionKeys.AnimTrackPrev or ActionKeys.AnimTrackNext)
+        {
+            var glyph = actionParameter == ActionKeys.AnimTrackPrev ? "▲" : "▼";
+            if (!snap.HasAnimation || snap.AnimationTrackCount <= 0)
+                return AnimationTrackLabel.Tile(imageSize, glyph, "Track", "no tracks", dim: true);
+            var (target, type) = AnimationTrackLabel.Parts(snap, Math.Clamp(snap.AnimationSelectedTrack, 0, snap.AnimationTrackCount - 1));
+            return AnimationTrackLabel.Tile(imageSize, glyph, target, $"{type} {AnimationTrackLabel.Position(snap)}".Trim());
+        }
+        var noTracks = !snap.HasAnimation || snap.AnimationTrackCount <= 0;
         return actionParameter switch
         {
+            ActionKeys.AnimKeyPrev     => SvgIcons.GetAnimIcon("anim_key_prev", noTracks),
+            ActionKeys.AnimKeyNext     => SvgIcons.GetAnimIcon("anim_key_next", noTracks),
+            ActionKeys.AnimInsertKey   => SvgIcons.GetAnimIcon("anim_insert_key", noTracks),
+            ActionKeys.AnimDeleteKey   => SvgIcons.GetAnimIcon("anim_key_delete", !snap.AnimationKeyAtCursor),
             ActionKeys.AnimNewAnim     => SvgIcons.GetAnimIcon("anim_new"),
             ActionKeys.AnimNewTrack    => SvgIcons.GetAnimIcon("anim_new_track"),
             ActionKeys.AnimLoop        => SvgIcons.GetAnimationLoopIcon(snap.AnimationLoopMode),
@@ -191,6 +232,12 @@ public sealed class AnimationDynamicFolder : BridgeDynamicFolder
             ActionKeys.AnimStop        => "Stop",
             ActionKeys.AnimBackward    => "◄ Step",
             ActionKeys.AnimForward     => "Step ►",
+            ActionKeys.AnimTrackPrev   => "▲ " + AnimationTrackLabel.Short(snap, snap.AnimationSelectedTrack),
+            ActionKeys.AnimTrackNext   => "▼ " + AnimationTrackLabel.Short(snap, snap.AnimationSelectedTrack),
+            ActionKeys.AnimKeyPrev     => "◄ Key",
+            ActionKeys.AnimKeyNext     => "Key ►",
+            ActionKeys.AnimInsertKey   => snap.AnimationKeyAtCursor ? "Update Key" : "Insert Key",
+            ActionKeys.AnimDeleteKey   => "Delete Key",
             _                          => actionParameter,
         };
     }

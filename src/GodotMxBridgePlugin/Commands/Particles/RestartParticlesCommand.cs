@@ -4,7 +4,7 @@ namespace Loupedeck.GodotMxBridge;
 /// Subscribes to <see cref="GodotContextBroadcastService"/> so the button state can refresh when
 /// particle context changes (same poll path as other particle actions).
 /// </summary>
-public class RestartParticlesCommand : PluginDynamicCommand, IGodotContextSubscriber
+public class RestartParticlesCommand : BridgeCommand, IGodotContextSubscriber
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
     private Boolean? _lastHasParticles;
@@ -52,3 +52,4 @@ public class RestartParticlesCommand : PluginDynamicCommand, IGodotContextSubscr
         return SvgIcons.GetReactiveIcon("pt_restart", snap);
     }
 }
+

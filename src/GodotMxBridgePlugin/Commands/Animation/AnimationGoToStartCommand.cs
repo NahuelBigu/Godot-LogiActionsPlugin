@@ -1,7 +1,7 @@
 namespace Loupedeck.GodotMxBridge;
 
 /// <summary>Play the current animation forward from the beginning.</summary>
-public sealed class AnimationGoToStartCommand : PluginDynamicCommand
+public sealed class AnimationGoToStartCommand : BridgeCommand
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
 
@@ -20,3 +20,4 @@ public sealed class AnimationGoToStartCommand : PluginDynamicCommand
     protected override BitmapImage GetCommandImage(string actionParameter, PluginImageSize imageSize) =>
         SvgIcons.GetAnimIcon("anim_to_start");
 }
+

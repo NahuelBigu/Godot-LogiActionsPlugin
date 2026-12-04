@@ -4,7 +4,7 @@ namespace Loupedeck.GodotMxBridge;
 /// Step backward one frame (Ctrl+Left / <c>animation_editor/goto_prev_step</c>).
 /// Long-press: jump to the very start of the animation (<c>mx.anim.goto_start</c>).
 /// </summary>
-public sealed class AnimationBackwardCommand : PluginDynamicCommand, IGodotContextSubscriber
+public sealed class AnimationBackwardCommand : BridgeCommand, IGodotContextSubscriber
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
     private Boolean? _lastHasAnim;
@@ -58,3 +58,4 @@ public sealed class AnimationBackwardCommand : PluginDynamicCommand, IGodotConte
         return base.ProcessTouchEvent(actionParameter, touchEvent);
     }
 }
+

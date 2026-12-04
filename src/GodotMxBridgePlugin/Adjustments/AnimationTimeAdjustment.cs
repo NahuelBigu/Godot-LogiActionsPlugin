@@ -8,7 +8,7 @@ namespace Loupedeck.GodotMxBridge;
 /// Encoder steps → Godot <c>mx.anim.scrub</c> or <c>mx.inspector.focused_prop</c>.
 /// Touch/press the encoder button = insert a keyframe at the current time (animation context).
 /// </summary>
-public sealed class AnimationTimeAdjustment : PluginDynamicAdjustment, IGodotContextSubscriber
+public sealed class AnimationTimeAdjustment : BridgeAdjustment, IGodotContextSubscriber
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
     private String? _lastPaintKey;
@@ -46,7 +46,7 @@ public sealed class AnimationTimeAdjustment : PluginDynamicAdjustment, IGodotCon
 
         if (key == _lastPaintKey) return;
         _lastPaintKey = key;
-        ActionImageChanged();
+
         AdjustmentValueChanged();
     }
 
@@ -62,7 +62,7 @@ public sealed class AnimationTimeAdjustment : PluginDynamicAdjustment, IGodotCon
         }
 
         if (!Bridge.TryReadSnapshot(out var snap) || !snap.HasAnimation) return;
-        Bridge.SendFloat(EventIds.AnimScrub, diff);
+        Bridge.SendFloat(EventIds.AnimScrub, ParticleAmountDialHelper.DeltaFromEncoderDiff(diff));
         AdjustmentValueChanged();
     }
 
@@ -84,3 +84,4 @@ public sealed class AnimationTimeAdjustment : PluginDynamicAdjustment, IGodotCon
         return $"{snap.AnimationPosition:F3}s / {snap.AnimationLength:F2}s";
     }
 }
+

@@ -1,6 +1,6 @@
 namespace Loupedeck.GodotMxBridge;
 
-public class ScriptSaveCommand : PluginDynamicCommand
+public class ScriptSaveCommand : BridgeCommand
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
     public ScriptSaveCommand() : base("Save Script", "Save current script", "Script")
@@ -10,3 +10,4 @@ public class ScriptSaveCommand : PluginDynamicCommand
     protected override void RunCommand(string actionParameter) => Bridge.SendTrigger(EventIds.ScSave);
     protected override BitmapImage GetCommandImage(string actionParameter, PluginImageSize imageSize) => SvgIcons.GetReactiveIcon("sc_save", new ContextSnapshot());
 }
+

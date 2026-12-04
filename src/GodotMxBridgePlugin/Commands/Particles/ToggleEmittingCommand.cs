@@ -4,7 +4,7 @@ namespace Loupedeck.GodotMxBridge;
 /// Subscribes to <see cref="GodotContextBroadcastService"/> so the icon/label track
 /// <see cref="ContextSnapshot.ParticlesEmitting"/> after each context poll (same path as transform visibility).
 /// </summary>
-public class ToggleEmittingCommand : PluginDynamicCommand, IGodotContextSubscriber
+public class ToggleEmittingCommand : BridgeCommand, IGodotContextSubscriber
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
     private Boolean? _lastHasParticles;
@@ -65,3 +65,4 @@ public class ToggleEmittingCommand : PluginDynamicCommand, IGodotContextSubscrib
         return Bridge.TryReadSnapshot(out var snap) && snap.ParticlesEmitting ? "Emitting" : "Stopped";
     }
 }
+

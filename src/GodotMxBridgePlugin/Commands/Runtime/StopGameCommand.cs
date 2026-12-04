@@ -1,6 +1,6 @@
 namespace Loupedeck.GodotMxBridge;
 
-public class StopGameCommand : PluginDynamicCommand
+public class StopGameCommand : BridgeCommand
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
 
@@ -12,3 +12,4 @@ public class StopGameCommand : PluginDynamicCommand
     protected override void RunCommand(string actionParameter) => Bridge.SendTrigger(EventIds.Stop);
     protected override BitmapImage GetCommandImage(string actionParameter, PluginImageSize imageSize) => SvgIcons.GetReactiveIcon("rt_stop", new ContextSnapshot());
 }
+

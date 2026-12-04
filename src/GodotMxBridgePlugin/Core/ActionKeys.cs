@@ -75,6 +75,12 @@ public static class ActionKeys
     public const string AnimStop = "stop";
     public const string AnimBackward = "backward";
     public const string AnimForward = "forward";
+    public const string AnimTrackPrev = "track_prev";
+    public const string AnimTrackNext = "track_next";
+    public const string AnimKeyPrev = "key_prev";
+    public const string AnimKeyNext = "key_next";
+    public const string AnimInsertKey = "insert_key";
+    public const string AnimDeleteKey = "delete_key";
     public const string DialAnimTime = "anim_time";
 
     // Scene dock tools

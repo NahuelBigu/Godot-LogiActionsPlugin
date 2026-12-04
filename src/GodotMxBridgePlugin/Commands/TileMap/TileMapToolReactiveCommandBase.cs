@@ -8,7 +8,7 @@ namespace Loupedeck.GodotMxBridge;
 /// Event handlers only signal a repaint; icon/label state is evaluated lazily from the bridge snapshot cache
 /// in <see cref="GetCommandImage"/> and <see cref="GetCommandDisplayName"/>.
 /// </summary>
-public abstract class TileMapToolReactiveCommandBase : PluginDynamicCommand, IGodotContextSubscriber
+public abstract class TileMapToolReactiveCommandBase : BridgeCommand, IGodotContextSubscriber
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
 
@@ -75,7 +75,7 @@ public abstract class TileMapToolReactiveCommandBase : PluginDynamicCommand, IGo
         var lit = SvgIcons.IsTileMapToolLit(_toolKey, snap);
         // Throttled log: only when relevant state changes, or every 5s for this tool.
         LogGetImageDiag(snap, lit);
-        return SvgIcons.GetTileMapToolSurfaceIcon(_toolKey, lit, imageSize);
+        return SvgIcons.GetTileMapCommandImage(_toolKey, snap, imageSize);
     }
 
     protected override String GetCommandDisplayName(String actionParameter, PluginImageSize imageSize) =>
@@ -119,3 +119,4 @@ public abstract class TileMapToolReactiveCommandBase : PluginDynamicCommand, IGo
             $"IsTMLit={SvgIcons.IsTileMapToolLit(_toolKey, snap)} || {sb}");
     }
 }
+

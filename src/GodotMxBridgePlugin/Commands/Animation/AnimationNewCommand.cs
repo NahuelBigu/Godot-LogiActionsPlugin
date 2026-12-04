@@ -1,7 +1,7 @@
 namespace Loupedeck.GodotMxBridge;
 
 /// <summary>Create a new animation in the AnimationPlayer (opens the "New Animation" dialog).</summary>
-public sealed class AnimationNewCommand : PluginDynamicCommand
+public sealed class AnimationNewCommand : BridgeCommand
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
 
@@ -17,3 +17,4 @@ public sealed class AnimationNewCommand : PluginDynamicCommand
     protected override BitmapImage GetCommandImage(string actionParameter, PluginImageSize imageSize) =>
         SvgIcons.GetAnimIcon("anim_new");
 }
+

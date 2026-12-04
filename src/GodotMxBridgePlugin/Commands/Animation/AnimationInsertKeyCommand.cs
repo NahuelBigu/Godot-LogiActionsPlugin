@@ -1,7 +1,7 @@
 namespace Loupedeck.GodotMxBridge;
 
 /// <summary>Insert a keyframe at the current animation time for the selected track / node.</summary>
-public sealed class AnimationInsertKeyCommand : PluginDynamicCommand
+public sealed class AnimationInsertKeyCommand : BridgeCommand
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
 
@@ -20,3 +20,4 @@ public sealed class AnimationInsertKeyCommand : PluginDynamicCommand
     protected override BitmapImage GetCommandImage(string actionParameter, PluginImageSize imageSize) =>
         SvgIcons.GetAnimIcon("anim_insert_key");
 }
+

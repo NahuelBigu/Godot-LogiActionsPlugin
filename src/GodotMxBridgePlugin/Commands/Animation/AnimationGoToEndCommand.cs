@@ -1,7 +1,7 @@
 namespace Loupedeck.GodotMxBridge;
 
 /// <summary>Play the current animation backwards from the end.</summary>
-public sealed class AnimationGoToEndCommand : PluginDynamicCommand
+public sealed class AnimationGoToEndCommand : BridgeCommand
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
 
@@ -20,3 +20,4 @@ public sealed class AnimationGoToEndCommand : PluginDynamicCommand
     protected override BitmapImage GetCommandImage(string actionParameter, PluginImageSize imageSize) =>
         SvgIcons.GetAnimIcon("anim_to_end");
 }
+

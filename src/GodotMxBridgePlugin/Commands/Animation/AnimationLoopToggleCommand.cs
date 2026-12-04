@@ -4,7 +4,7 @@ namespace Loupedeck.GodotMxBridge;
 /// Cycles the loop mode of the current animation: off → linear → ping-pong → off.
 /// Icon reacts to <see cref="ContextSnapshot.AnimationLoopMode"/>.
 /// </summary>
-public sealed class AnimationLoopToggleCommand : PluginDynamicCommand, IGodotContextSubscriber
+public sealed class AnimationLoopToggleCommand : BridgeCommand, IGodotContextSubscriber
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
     private Boolean? _lastHasAnim;
@@ -64,3 +64,4 @@ public sealed class AnimationLoopToggleCommand : PluginDynamicCommand, IGodotCon
         };
     }
 }
+

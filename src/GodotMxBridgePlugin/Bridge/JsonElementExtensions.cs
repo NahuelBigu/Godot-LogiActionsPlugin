@@ -31,8 +31,20 @@ internal static class JsonElementExtensions
 
     public static int GetIntOrDefault(this JsonElement el, string prop, int def = 0)
     {
-        if (el.TryGetProperty(prop, out var v) && v.ValueKind == JsonValueKind.Number)
-            return v.GetInt32();
+        if (!el.TryGetProperty(prop, out var v) || v.ValueKind != JsonValueKind.Number)
+            return def;
+        if (v.TryGetInt32(out var integer))
+            return integer;
+
+        // Godot can serialize integer-valued editor properties as JSON floats (e.g. 0.0).
+        // GetInt32 throws for those values, which made the whole context snapshot look offline.
+        if (v.TryGetDouble(out var number)
+            && double.IsFinite(number)
+            && number >= int.MinValue
+            && number <= int.MaxValue
+            && number == Math.Truncate(number))
+            return (int)number;
+
         return def;
     }
 
@@ -63,6 +75,21 @@ internal static class JsonElementExtensions
             result[i++] = item.GetDouble();
         }
         return result;
+    }
+
+    /// <summary>Variable-length string array (up to <paramref name="max"/> items, empty strings skipped).</summary>
+    public static string[] GetStringList(this JsonElement el, string prop, int max)
+    {
+        if (!el.TryGetProperty(prop, out var arr) || arr.ValueKind != JsonValueKind.Array)
+            return [];
+        var list = new List<string>();
+        foreach (var item in arr.EnumerateArray())
+        {
+            if (list.Count >= max) break;
+            if (item.ValueKind == JsonValueKind.String && !string.IsNullOrEmpty(item.GetString()))
+                list.Add(item.GetString()!);
+        }
+        return list.ToArray();
     }
 
     public static string[] GetStringArray(this JsonElement el, string prop, int expectedLen)

@@ -16,13 +16,13 @@ description: >
 
 pluginFileName: GodotMxBridgePlugin.dll
 
-version: 0.1.0
+version: 1.1.0
 
 author: NahuelBigu
 
 copyright: Copyright © 2026 NahuelBigu
 
-minimumLoupedeckVersion: 6.0
+minimumLoupedeckVersion: 6.4.1
 
 pluginFolderWin: bin
 
@@ -39,3 +39,4 @@ licenseUrl: https://github.com/NahuelBigu/Godot-LogiActionsPlugin/blob/main/LICE
 homePageUrl: https://github.com/NahuelBigu/Godot-LogiActionsPlugin
 
 supportPageUrl: https://github.com/NahuelBigu/Godot-LogiActionsPlugin/issues
+

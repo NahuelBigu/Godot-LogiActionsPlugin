@@ -1,6 +1,6 @@
 namespace Loupedeck.GodotMxBridge;
 
-public class ParticlesSpeedScaleAdjustment : PluginDynamicAdjustment, IGodotContextSubscriber
+public class ParticlesSpeedScaleAdjustment : BridgeAdjustment, IGodotContextSubscriber
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
     private Boolean? _lastHas;
@@ -31,16 +31,13 @@ public class ParticlesSpeedScaleAdjustment : PluginDynamicAdjustment, IGodotCont
         if (_lastHas == has && _lastSpeed == v) return;
         _lastHas   = has;
         _lastSpeed = v;
-        ActionImageChanged();
+
         AdjustmentValueChanged();
     }
 
     protected override void ApplyAdjustment(string actionParameter, int diff)
     {
-        if (!Bridge.TryReadSnapshot(out var s) || !s.HasParticles || diff == 0) return;
-        var next = ParticleSpeedScaleDialHelper.ApplyEncoderDiff(s.ParticlesSpeedScale, diff);
-        Bridge.SendFloat(EventIds.PtSpeedScale, next);
-        AdjustmentValueChanged();
+        ParticleAdjustment.Apply(EventIds.PtSpeedScale, diff, Bridge);
     }
 
     protected override string GetAdjustmentValue(string actionParameter) =>
@@ -51,3 +48,5 @@ public class ParticlesSpeedScaleAdjustment : PluginDynamicAdjustment, IGodotCont
     protected override BitmapImage GetAdjustmentImage(string actionParameter, PluginImageSize imageSize) =>
         SvgIcons.GetDialIcon("speed_scale_dial");
 }
+
+

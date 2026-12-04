@@ -4,7 +4,7 @@ using System.Globalization;
 namespace Loupedeck.GodotMxBridge;
 
 /// <summary>Dial: TileMap «Scattering» (random tile — chance of painting nothing). Same as second encoder in <see cref="TileMapDynamicFolder"/>.</summary>
-public sealed class TileMapRandomScatterAdjustment : PluginDynamicAdjustment, IGodotContextSubscriber
+public sealed class TileMapRandomScatterAdjustment : BridgeAdjustment, IGodotContextSubscriber
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
     private Boolean? _lastHas;
@@ -44,7 +44,7 @@ public sealed class TileMapRandomScatterAdjustment : PluginDynamicAdjustment, IG
 
     private void RefreshDialSurface()
     {
-        ActionImageChanged();
+
         AdjustmentValueChanged();
     }
 
@@ -64,3 +64,4 @@ public sealed class TileMapRandomScatterAdjustment : PluginDynamicAdjustment, IG
             ? s.TileMapRandomScatter.ToString("0.###", CultureInfo.InvariantCulture)
             : "…";
 }
+

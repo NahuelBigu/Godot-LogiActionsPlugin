@@ -47,13 +47,13 @@ public class GodotContextFolder : BridgeDynamicFolder
         switch (mode)
         {
             case ContextMode.Runtime:
-                CommandImageChanged(ActionKeys.RtPause);
+                CommandImageChangedIfDifferent(ActionKeys.RtPause, snap.RuntimePaused.ToString());
                 AdjustmentValueChanged(ActionKeys.DialTimeScale);
                 break;
 
             case ContextMode.Particles:
-                CommandImageChanged(ActionKeys.PtEmitting);
-                CommandImageChanged(ActionKeys.PtOneShot);
+                CommandImageChangedIfDifferent(ActionKeys.PtEmitting, snap.ParticlesEmitting.ToString());
+                CommandImageChangedIfDifferent(ActionKeys.PtOneShot, snap.ParticlesOneShot.ToString());
                 AdjustmentValueChanged(ActionKeys.DialAmount);
                 AdjustmentValueChanged(ActionKeys.DialLifetime);
                 AdjustmentValueChanged(ActionKeys.DialAmountRatio);
@@ -63,7 +63,7 @@ public class GodotContextFolder : BridgeDynamicFolder
                 break;
 
             case ContextMode.Transform:
-                CommandImageChanged(ActionKeys.TfVis);
+                CommandImageChangedIfDifferent(ActionKeys.TfVis, $"{snap.HasTransformNode}:{snap.Visible}");
                 foreach (var k in NodeTransformHelper.AllKeys)
                     AdjustmentValueChanged(k);
                 break;
@@ -241,49 +241,19 @@ public class GodotContextFolder : BridgeDynamicFolder
         {
             // Time scale (preset stepping)
             case ActionKeys.DialTimeScale:
-                var idx = TimeScalePresetHelper.FindClosestPresetIndex(snap.EngineTimeScale);
-                idx = Math.Clamp(idx + diff, 0, TimeScalePresetHelper.Presets.Length - 1);
-                Bridge.SendFloat(EventIds.TimeScale, TimeScalePresetHelper.Presets[idx]);
+                Bridge.SendStepDelta(EventIds.TimeScale, TimeScalePresetHelper.StepsFromEncoderDiff(diff));
                 break;
 
-            // Particles dials
+            // Apply against Godot's live value, never an older display snapshot.
             case ActionKeys.DialAmount:
-                if (snap.HasParticles)
-                {
-                    var deltaAmt = ParticleAmountDialHelper.DeltaFromEncoderDiff(diff);
-                    if (deltaAmt != 0)
-                    {
-                        var nextAmt = ParticleAmountDialHelper.ClampMin1(snap.ParticlesAmount + deltaAmt);
-                        Bridge.SendInt(EventIds.PtAmount, nextAmt);
-                    }
-                }
-                break;
             case ActionKeys.DialLifetime:
-                if (snap.HasParticles && diff != 0)
-                    Bridge.SendFloat(EventIds.PtLifetime,
-                        ParticleLifetimeDialHelper.ApplyEncoderDiff(snap.ParticlesLifetime, diff));
-                break;
             case ActionKeys.DialAmountRatio:
-                if (snap.HasParticles && snap.ParticlesSupportsAmountRatio && diff != 0)
-                    Bridge.SendFloat(EventIds.PtAmountRatio,
-                        ParticleAmountRatioHelper.ApplyEncoderDiff(snap.ParticlesAmountRatio, diff));
-                break;
             case ActionKeys.DialSpeedScale:
-                if (snap.HasParticles && diff != 0)
-                    Bridge.SendFloat(EventIds.PtSpeedScale,
-                        ParticleSpeedScaleDialHelper.ApplyEncoderDiff(snap.ParticlesSpeedScale, diff));
-                break;
             case ActionKeys.DialExplosiveness:
-                if (snap.HasParticles && diff != 0)
-                    Bridge.SendFloat(EventIds.PtExplosiveness,
-                        ParticleAmountRatioHelper.ApplyEncoderDiff(snap.ParticlesExplosiveness, diff));
-                break;
             case ActionKeys.DialRandomness:
-                if (snap.HasParticles && diff != 0)
-                    Bridge.SendFloat(EventIds.PtRandomness,
-                        ParticleAmountRatioHelper.ApplyEncoderDiff(snap.ParticlesRandomness, diff));
+                if (ParticleAdjustment.EventForAction(actionParameter) is { } id)
+                    ParticleAdjustment.Apply(id, diff, Bridge);
                 break;
-
             // Transform axes
             default:
                 if (snap.HasTransformNode && NodeTransformHelper.IsAxisKey(actionParameter)
@@ -440,3 +410,6 @@ public class GodotContextFolder : BridgeDynamicFolder
         return name.Length > 12 ? name[..12] + "…" : name;
     }
 }
+
+
+

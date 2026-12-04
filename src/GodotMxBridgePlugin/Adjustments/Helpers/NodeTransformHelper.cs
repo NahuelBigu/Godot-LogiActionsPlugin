@@ -68,6 +68,7 @@ internal static class NodeTransformHelper
 
     public static int VelocityTicks(int diff)
     {
+        if (AdjustmentInput.IsWheel) return diff;
         if (diff == 0) return 0;
         int speed = Math.Abs(diff);
         double multiplier = SmoothVelocityMultiplier(speed);
@@ -76,6 +77,7 @@ internal static class NodeTransformHelper
 
     public static double VelocityDelta(double baseStep, int diff)
     {
+        if (AdjustmentInput.IsWheel) return baseStep * diff;
         if (diff == 0) return 0;
         int    speed      = Math.Abs(diff);
         double multiplier = SmoothVelocityMultiplier(speed);
@@ -172,3 +174,5 @@ internal static class NodeTransformHelper
         _       => null,
     };
 }
+
+

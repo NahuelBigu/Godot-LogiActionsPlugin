@@ -4,7 +4,7 @@ namespace Loupedeck.GodotMxBridge;
 /// Subscribes to <see cref="GodotContextBroadcastService"/> so the dial readout tracks
 /// <see cref="ContextSnapshot.ParticlesAmountRatio"/> after each context poll (same path as transform dials).
 /// </summary>
-public class ParticlesAmountRatioAdjustment : PluginDynamicAdjustment, IGodotContextSubscriber
+public class ParticlesAmountRatioAdjustment : BridgeAdjustment, IGodotContextSubscriber
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
     private Boolean? _lastHas;
@@ -38,16 +38,13 @@ public class ParticlesAmountRatioAdjustment : PluginDynamicAdjustment, IGodotCon
         _lastHas       = has;
         _lastSupports  = sup;
         _lastRatio     = r;
-        ActionImageChanged();
+
         AdjustmentValueChanged();
     }
 
     protected override void ApplyAdjustment(string actionParameter, int diff)
     {
-        if (!Bridge.TryReadSnapshot(out var s) || !s.HasParticles || !s.ParticlesSupportsAmountRatio || diff == 0) return;
-        var newAr = ParticleAmountRatioHelper.ApplyEncoderDiff(s.ParticlesAmountRatio, diff);
-        Bridge.SendFloat(EventIds.PtAmountRatio, newAr);
-        AdjustmentValueChanged();
+        ParticleAdjustment.Apply(EventIds.PtAmountRatio, diff, Bridge);
     }
 
     protected override string GetAdjustmentValue(string actionParameter)
@@ -59,3 +56,5 @@ public class ParticlesAmountRatioAdjustment : PluginDynamicAdjustment, IGodotCon
     protected override BitmapImage GetAdjustmentImage(string actionParameter, PluginImageSize imageSize) =>
         SvgIcons.GetDialIcon("amount_ratio_dial");
 }
+
+

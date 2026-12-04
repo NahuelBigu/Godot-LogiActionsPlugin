@@ -94,9 +94,7 @@ public class GameDynamicFolder : BridgeDynamicFolder
         if (actionParameter != "ts") return;
         if (!Bridge.TryReadSnapshot(out var snap)) return;
 
-        var idx = TimeScalePresetHelper.FindClosestPresetIndex(snap.EngineTimeScale);
-        idx = Math.Clamp(idx + diff, 0, TimeScalePresetHelper.Presets.Length - 1);
-        Bridge.SendFloat(EventIds.TimeScale, TimeScalePresetHelper.Presets[idx]);
+        Bridge.SendStepDelta(EventIds.TimeScale, TimeScalePresetHelper.StepsFromEncoderDiff(diff));
         AdjustmentValueChanged(actionParameter);
     }
 
@@ -145,3 +143,4 @@ public class GameDynamicFolder : BridgeDynamicFolder
         actionParameter == "ts" ? "Time scale" : actionParameter;
 
 }
+

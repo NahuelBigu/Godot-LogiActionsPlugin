@@ -3,7 +3,7 @@ using System;
 namespace Loupedeck.GodotMxBridge;
 
 /// <summary>Standalone encoder: scroll tile/terrain palette (same as the TileMap dynamic folder dial).</summary>
-public sealed class TileMapPaletteScrollAdjustment : PluginDynamicAdjustment, IGodotContextSubscriber
+public sealed class TileMapPaletteScrollAdjustment : BridgeAdjustment, IGodotContextSubscriber
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
     private Boolean? _lastHasTileMap;
@@ -40,7 +40,7 @@ public sealed class TileMapPaletteScrollAdjustment : PluginDynamicAdjustment, IG
 
     private void RefreshDialSurface()
     {
-        ActionImageChanged();
+
         AdjustmentValueChanged();
     }
 
@@ -57,3 +57,4 @@ public sealed class TileMapPaletteScrollAdjustment : PluginDynamicAdjustment, IG
 
     protected override string GetAdjustmentValue(string actionParameter) => "Scroll";
 }
+

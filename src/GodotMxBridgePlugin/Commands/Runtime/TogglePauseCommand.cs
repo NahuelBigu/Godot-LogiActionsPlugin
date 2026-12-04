@@ -1,6 +1,6 @@
 namespace Loupedeck.GodotMxBridge;
 
-public class TogglePauseCommand : PluginDynamicCommand
+public class TogglePauseCommand : BridgeCommand
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
 
@@ -26,3 +26,4 @@ public class TogglePauseCommand : PluginDynamicCommand
         return Bridge.TryReadSnapshot(out var snap) && snap.RuntimePaused ? "Resume" : "Pause";
     }
 }
+

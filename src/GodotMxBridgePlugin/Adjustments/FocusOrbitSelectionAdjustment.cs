@@ -4,7 +4,7 @@ namespace Loupedeck.GodotMxBridge;
 /// Touch: <c>spatial_editor/focus_selection</c>. Dial: horizontal orbit around the current 3D view pivot
 /// (simulated middle-mouse drag on the editor viewport).
 /// </summary>
-public sealed class FocusOrbitSelectionAdjustment : PluginDynamicAdjustment
+public sealed class FocusOrbitSelectionAdjustment : BridgeAdjustment
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
 
@@ -58,3 +58,4 @@ public sealed class FocusOrbitSelectionAdjustment : PluginDynamicAdjustment
         return EditorMainScreenGuards.Is3DView(snap.MainScreen) ? "3D" : "—";
     }
 }
+

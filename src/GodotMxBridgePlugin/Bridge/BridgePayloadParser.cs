@@ -41,6 +41,18 @@ internal static class BridgePayloadParser
         }
     }
 
+    /// <summary><c>context.perf</c> → key/number map (empty when the game is not reporting).</summary>
+    private static Dictionary<string, double> ParsePerf(JsonElement ctx)
+    {
+        var d = new Dictionary<string, double>(StringComparer.Ordinal);
+        if (!ctx.TryGetProperty("perf", out var p) || p.ValueKind != JsonValueKind.Object)
+            return d;
+        foreach (var prop in p.EnumerateObject())
+            if (prop.Value.ValueKind == JsonValueKind.Number && prop.Value.TryGetDouble(out var v))
+                d[prop.Name] = v;
+        return d;
+    }
+
     public static bool TryParseContext(JsonElement root, out ContextSnapshot snapshot)
     {
         snapshot = new ContextSnapshot();
@@ -52,6 +64,9 @@ internal static class BridgePayloadParser
         var rp      = ctx.GetBoolOrDefault("runtime_paused");
         var ets     = ctx.GetDoubleOrDefault("engine_time_scale", 1.0);
         var rtsEff  = ctx.GetDoubleOrDefault("runtime_time_scale_effective", ets);
+        var inputActions = ctx.GetStringList("input_actions", 128);
+        var inputRuntimeReady = ctx.GetBoolOrDefault("input_runtime_ready");
+        var perf = ParsePerf(ctx);
 
         var canvasSmartSnap = ctx.GetBoolOrDefault("canvas_smart_snap_active");
         var canvasGridSnap  = ctx.GetBoolOrDefault("canvas_grid_snap_active");
@@ -201,6 +216,9 @@ internal static class BridgePayloadParser
         var animTrackCount = 0;
         var animSelectedTrack = -1;
         var animTrackNames = Array.Empty<string>();
+        var animTrackTypes = Array.Empty<string>();
+        var animSelKeys = 0;
+        var animKeyAtCursor = false;
         var animClipNames = Array.Empty<string>();
 
         if (ctx.TryGetProperty("animation_snapshot", out var animSnap) && animSnap.ValueKind == JsonValueKind.Object)
@@ -226,6 +244,9 @@ internal static class BridgePayloadParser
                 animTrackCount    = animSnap.GetIntOrDefault("track_count");
                 animSelectedTrack = animSnap.GetIntOrDefault("selected_track", -1);
                 animTrackNames    = animSnap.GetStringArray("track_names", Math.Max(animTrackCount, 0));
+                animTrackTypes    = animSnap.GetStringArray("track_types", Math.Max(animTrackCount, 0));
+                animSelKeys       = animSnap.GetIntOrDefault("selected_track_keys");
+                animKeyAtCursor   = animSnap.GetBoolOrDefault("key_at_cursor");
                 if (animSnap.TryGetProperty("animation_names", out var clipArr) && clipArr.ValueKind == JsonValueKind.Array)
                 {
                     var tmp = new List<string>();
@@ -305,6 +326,9 @@ internal static class BridgePayloadParser
             RuntimePaused    = rp,
             EngineTimeScale           = ets,
             RuntimeTimeScaleEffective = rtsEff,
+            InputActions     = inputActions,
+            InputRuntimeReady = inputRuntimeReady,
+            Perf             = perf,
             TransformKind    = transformKind,
             TransformPath    = transformPath,
             HasNode3d        = hn,
@@ -371,6 +395,9 @@ internal static class BridgePayloadParser
             AnimationTrackCount    = animTrackCount,
             AnimationSelectedTrack = animSelectedTrack,
             AnimationTrackNames    = animTrackNames,
+            AnimationTrackTypes    = animTrackTypes,
+            AnimationSelectedTrackKeys = animSelKeys,
+            AnimationKeyAtCursor   = animKeyAtCursor,
             AnimationClipNames     = animClipNames,
         };
         return true;

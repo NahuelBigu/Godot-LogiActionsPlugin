@@ -4,7 +4,7 @@ namespace Loupedeck.GodotMxBridge;
 /// Step forward one frame (Ctrl+Right / <c>animation_editor/goto_next_step</c>).
 /// Long-press: jump to the very end of the animation (<c>mx.anim.goto_end</c>).
 /// </summary>
-public sealed class AnimationForwardCommand : PluginDynamicCommand, IGodotContextSubscriber
+public sealed class AnimationForwardCommand : BridgeCommand, IGodotContextSubscriber
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
     private Boolean? _lastHasAnim;
@@ -58,3 +58,4 @@ public sealed class AnimationForwardCommand : PluginDynamicCommand, IGodotContex
         return base.ProcessTouchEvent(actionParameter, touchEvent);
     }
 }
+

@@ -17,6 +17,19 @@ public sealed class ContextSnapshot
     /// <summary>Effective simulation speed while playing (engine × Game-tab debugger factor when exposed).</summary>
     public double  RuntimeTimeScaleEffective { get; init; } = 1.0;
 
+    // ── InputMap gamepad ──────────────────────────────────────────────────────
+    /// <summary>Project InputMap actions (custom first, then useful ui_* built-ins).</summary>
+    public string[] InputActions { get; init; } = [];
+    /// <summary>True when the MXInputRuntime autoload is registered (needed to inject actions into the game).</summary>
+    public bool InputRuntimeReady { get; init; }
+
+    // ── Live performance (running game → MXInputRuntime → debugger → editor) ──
+    /// <summary>Game metrics (fps, process_ms, physics_ms, mem_static_mb, mem_video_mb, objects, nodes, orphans,
+    /// draw_calls, primitives, render_objects, phys2d_active, phys3d_active). Empty when the game is not reporting.</summary>
+    public IReadOnlyDictionary<string, double> Perf { get; init; } = new Dictionary<string, double>();
+    public bool HasPerf => Perf.Count > 0;
+    public double PerfValue(string key) => Perf.TryGetValue(key, out var v) ? v : 0.0;
+
     // ── Node2D / Node3D transform (unified numeric layout) ───────────────────
     public NodeTransformKind TransformKind { get; init; } = NodeTransformKind.None;
     /// <summary>Path of the node that owns the transform dial (2D or 3D).</summary>
@@ -123,6 +136,12 @@ public sealed class ContextSnapshot
     public int    AnimationTrackCount   { get; init; }
     public int    AnimationSelectedTrack { get; init; } = -1;
     public string[] AnimationTrackNames { get; init; } = [];
+    /// <summary>Short type per track (Value, Pos, Rot, Scale, Blend, Method, Bezier, Audio, Anim).</summary>
+    public string[] AnimationTrackTypes { get; init; } = [];
+    /// <summary>Key count on the selected track.</summary>
+    public int    AnimationSelectedTrackKeys { get; init; }
+    /// <summary>True when the selected track has a key at the current cursor time.</summary>
+    public bool   AnimationKeyAtCursor  { get; init; }
     /// <summary>Animation names from <c>AnimationPlayer.get_animation_list()</c> (same order as Godot).</summary>
     public string[] AnimationClipNames { get; init; } = [];
 }

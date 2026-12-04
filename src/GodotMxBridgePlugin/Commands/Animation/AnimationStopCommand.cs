@@ -1,6 +1,6 @@
 namespace Loupedeck.GodotMxBridge;
 
-public sealed class AnimationStopCommand : PluginDynamicCommand
+public sealed class AnimationStopCommand : BridgeCommand
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
 
@@ -19,3 +19,4 @@ public sealed class AnimationStopCommand : PluginDynamicCommand
     protected override BitmapImage GetCommandImage(string actionParameter, PluginImageSize imageSize) =>
         SvgIcons.GetAnimIcon("anim_stop");
 }
+

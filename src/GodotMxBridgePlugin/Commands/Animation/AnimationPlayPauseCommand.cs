@@ -4,7 +4,7 @@ namespace Loupedeck.GodotMxBridge;
 /// Single button: Play when stopped, Pause when playing, Play/resume when paused.
 /// Icon and label react to <see cref="ContextSnapshot.AnimationPlaying"/> and <see cref="ContextSnapshot.AnimationPaused"/>.
 /// </summary>
-public sealed class AnimationPlayPauseCommand : PluginDynamicCommand, IGodotContextSubscriber
+public sealed class AnimationPlayPauseCommand : BridgeCommand, IGodotContextSubscriber
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
     private Boolean? _lastHasAnim;
@@ -63,3 +63,4 @@ public sealed class AnimationPlayPauseCommand : PluginDynamicCommand, IGodotCont
         return "Play";
     }
 }
+

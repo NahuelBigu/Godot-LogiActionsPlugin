@@ -134,7 +134,7 @@ public sealed class AnimationTracksDynamicFolder : PluginDynamicFolder, IGodotCo
         var check = selected ? "✓ " : "";
 
         if (index >= 0 && snap.AnimationTrackNames.Length > index && !string.IsNullOrEmpty(snap.AnimationTrackNames[index]))
-            return $"{check}{snap.AnimationTrackNames[index]}";
+            return $"{check}{AnimationTrackLabel.Short(snap, index)}";
 
         return $"{check}{index + 1}/{snap.AnimationTrackCount}";
     }

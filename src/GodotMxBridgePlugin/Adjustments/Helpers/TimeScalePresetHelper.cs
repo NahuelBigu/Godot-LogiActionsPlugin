@@ -12,6 +12,12 @@ internal static class TimeScalePresetHelper
     public static readonly double[] Presets =
         [0.0625, 0.125, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 4.0, 8.0, 16.0];
 
+    /// <summary>
+    /// One preset per encoder callback. The host often reports diff 2 for a single detent, which made
+    /// the dial skip every other preset (1.0× → 1.5×); fast spins still arrive as several callbacks.
+    /// </summary>
+    public static int StepsFromEncoderDiff(int diff) => Math.Sign(diff);
+
     public static int FindClosestPresetIndex(double current)
     {
         var best = 0;
@@ -36,7 +42,9 @@ internal static class TimeScalePresetHelper
         if (Math.Abs(v - 0.25)   < 0.001) return "1/4×";
         if (Math.Abs(v - 0.5)    < 0.001) return "1/2×";
         if (Math.Abs(v - 0.75)   < 0.001) return "3/4×";
-        return $"{v:G}×";
+        // Same wording as Godot's Game-tab speed menu: 1.0×, 1.25×, 2.0×, 16.0× …
+        return v.ToString(Math.Abs(v - Math.Round(v, 1)) < 0.0001 ? "0.0" : "0.##",
+            System.Globalization.CultureInfo.InvariantCulture) + "×";
     }
 
     /// <summary>Shorter label for dense preset strip (no ×).</summary>

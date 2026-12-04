@@ -1,6 +1,6 @@
 namespace Loupedeck.GodotMxBridge;
 
-public class PlayCurrentCommand : PluginDynamicCommand
+public class PlayCurrentCommand : BridgeCommand
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
 
@@ -12,3 +12,4 @@ public class PlayCurrentCommand : PluginDynamicCommand
     protected override void RunCommand(string actionParameter) => Bridge.SendTrigger(EventIds.PlayCurrent);
     protected override BitmapImage GetCommandImage(string actionParameter, PluginImageSize imageSize) => SvgIcons.GetReactiveIcon("idle_play_cur", new ContextSnapshot());
 }
+

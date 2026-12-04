@@ -153,5 +153,12 @@ Save-Icon 'anim_folder'       'AnimationDynamicFolder'
 Save-Icon 'anim_time'         'AnimationTimeAdjustment'
 Save-Icon 'anim_track_scroll' 'AnimationTracksDynamicFolder'
 Save-Icon 'anim_clip_scroll' 'AnimationClipsDynamicFolder'
+Save-Icon 'anim_key_prev'     'AnimationPrevKeyCommand'
+Save-Icon 'anim_key_next'     'AnimationNextKeyCommand'
+Save-Icon 'anim_key_delete'   'AnimationDeleteKeyCommand'
+Save-Icon 'anim_track_prev'   'AnimationPrevTrackCommand'
+Save-Icon 'anim_track_next'   'AnimationNextTrackCommand'
+Save-Icon 'input_gamepad' 'InputMapDynamicFolder'
+Save-Icon 'perf_monitor' 'PerformanceDynamicFolder'
 
 Write-Host "Copied missing icons"

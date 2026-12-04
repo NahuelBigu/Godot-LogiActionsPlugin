@@ -1,7 +1,7 @@
 namespace Loupedeck.GodotMxBridge;
 
 /// <summary>Add a new track to the current animation (opens the track-type picker).</summary>
-public sealed class AnimationNewTrackCommand : PluginDynamicCommand
+public sealed class AnimationNewTrackCommand : BridgeCommand
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
 
@@ -20,3 +20,4 @@ public sealed class AnimationNewTrackCommand : PluginDynamicCommand
     protected override BitmapImage GetCommandImage(string actionParameter, PluginImageSize imageSize) =>
         SvgIcons.GetAnimIcon("anim_new_track");
 }
+

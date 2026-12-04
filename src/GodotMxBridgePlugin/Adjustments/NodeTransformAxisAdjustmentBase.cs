@@ -4,7 +4,7 @@ namespace Loupedeck.GodotMxBridge;
 /// Shared transform encoder (Node2D / Node3D): context updates from <see cref="GodotContextBroadcastService.DispatchSnapshot"/>.
 /// Presentation identity uses <see cref="BridgePresentation.TransformPresentationIdentityChanged"/>.
 /// </summary>
-public abstract class NodeTransformAxisAdjustmentBase : PluginDynamicAdjustment, IGodotContextSubscriber
+public abstract class NodeTransformAxisAdjustmentBase : BridgeAdjustment, IGodotContextSubscriber
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
 
@@ -84,12 +84,13 @@ public abstract class NodeTransformAxisAdjustmentBase : PluginDynamicAdjustment,
             && (!applicable || NotificationScalarsEqual(_axisKey, scalar, _lastPaintedScalar)))
             return;
 
+        var imageChanged = !_hasLastPaintedSurface || hint != _lastPaintedHint || applicable != _lastPaintedApplicable;
         _hasLastPaintedSurface   = true;
         _lastPaintedHint       = hint;
         _lastPaintedApplicable = applicable;
         _lastPaintedScalar     = scalar;
 
-        ActionImageChanged();
+        if (imageChanged) ActionImageChanged();
         if (applicable)
             AdjustmentValueChanged(scalar);
         else
@@ -166,3 +167,5 @@ public abstract class NodeTransformAxisAdjustmentBase : PluginDynamicAdjustment,
     protected override BitmapImage GetAdjustmentImage(String actionParameter, PluginImageSize imageSize) =>
         SvgIcons.GetDialIcon(_axisKey);
 }
+
+

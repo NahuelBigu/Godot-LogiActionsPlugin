@@ -6,7 +6,7 @@ namespace Loupedeck.GodotMxBridge;
 /// Editor shortcut command with reactive icon/label from <see cref="ContextSnapshot"/> snap flags
 /// (Godot toolbar toggles), via <see cref="GodotContextBroadcastService"/> only.
 /// </summary>
-public abstract class EditorSnapReactiveCommandBase : PluginDynamicCommand, IGodotContextSubscriber
+public abstract class EditorSnapReactiveCommandBase : BridgeCommand, IGodotContextSubscriber
 {
     private static IBridgeTransport Bridge => GodotMxBridgePlugin.Bridge;
 
@@ -75,3 +75,4 @@ public abstract class EditorSnapReactiveCommandBase : PluginDynamicCommand, IGod
         return _isActive(snap) ? $"{_shortLabel} - on" : $"{_shortLabel} - off";
     }
 }
+

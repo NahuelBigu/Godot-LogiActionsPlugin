@@ -82,10 +82,26 @@ internal static class LiveContextFingerprint
         hc.Add(s.AnimationLoopMode);
         hc.Add(s.AnimationTrackCount);
         hc.Add(s.AnimationSelectedTrack);
+        hc.Add(s.AnimationSelectedTrackKeys);
+        hc.Add(s.AnimationKeyAtCursor);
+        foreach (var t in s.AnimationTrackTypes)
+            hc.Add(t ?? "");
         foreach (var n in s.AnimationTrackNames)
             hc.Add(n ?? "");
         foreach (var n in s.AnimationClipNames)
             hc.Add(n ?? "");
+
+        // InputMap gamepad
+        hc.Add(s.InputRuntimeReady);
+        foreach (var a in s.InputActions)
+            hc.Add(a ?? "");
+
+        // Live performance metrics
+        foreach (var kv in s.Perf)
+        {
+            hc.Add(kv.Key);
+            hc.Add(BitConverter.DoubleToInt64Bits(Round(kv.Value, 2)));
+        }
 
         return hc.ToHashCode();
     }

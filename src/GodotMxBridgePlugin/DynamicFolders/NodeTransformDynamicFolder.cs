@@ -55,7 +55,7 @@ public class NodeTransformDynamicFolder : BridgeDynamicFolder
         }
 
         // NotifyLayoutIfChanged() is called by base after this method returns.
-        CommandImageChanged(ActionKeys.TfVis);
+        CommandImageChangedIfDifferent(ActionKeys.TfVis, $"{snap.HasTransformNode}:{snap.Visible}");
         foreach (var k in NodeTransformHelper.AllKeys)
             AdjustmentValueChanged(k);
         if (_latchedAxis != null)
@@ -233,3 +233,4 @@ public class NodeTransformDynamicFolder : BridgeDynamicFolder
         return NodeTransformHelper.GetDisplayValue(actionParameter, s);
     }
 }
+
